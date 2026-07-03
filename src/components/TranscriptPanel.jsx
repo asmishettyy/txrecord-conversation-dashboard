@@ -10,6 +10,7 @@ function TranscriptPanel({ setDuration }) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setAudioDuration] = useState(0);
   const audioRef = useRef(null);
+  const waveSurferRef = useRef(null);
 
   useEffect(() => {
     async function fetchTranscript() {
@@ -42,17 +43,7 @@ function TranscriptPanel({ setDuration }) {
     };
   }, []);
 
-  const handlePlayPause = () => {
-  if (!audioRef.current) return;
-
-  if (isPlaying) {
-    audioRef.current.pause();
-    setIsPlaying(false);
-  } else {
-    audioRef.current.play();
-    setIsPlaying(true);
-  }
-};
+  
 const formatTime = (time) => {
   if (isNaN(time)) return "00:00";
 
@@ -60,6 +51,11 @@ const formatTime = (time) => {
   const seconds = Math.floor(time % 60);
 
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+};const handlePlayPause = () => {
+  if (!waveSurferRef.current) return;
+
+  waveSurferRef.current.playPause();
+  setIsPlaying(waveSurferRef.current.isPlaying());
 };
 
   return (
@@ -132,7 +128,21 @@ const formatTime = (time) => {
   className="w-full mb-4"
 />
 
-<Waveform audioUrl={audioUrl} />
+<Waveform
+  audioUrl={audioUrl}
+  onReady={(wave) => {
+    waveSurferRef.current = wave;
+
+    wave.on("timeupdate", (time) => {
+      setCurrentTime(time);
+    });
+
+    wave.on("finish", () => {
+      setIsPlaying(false);
+      setCurrentTime(0);
+    });
+  }}
+/>
 
   <audio
   ref={audioRef}

@@ -3,10 +3,9 @@ const cors = require("cors");
 const axios = require("axios");
 
 const app = express();
-
 app.use(cors());
 
-const TOKEN = "ec783627f76238476eab9f6bbeb49bc1faea06f5";
+const TOKEN = "e318547212155ac4fc0a85c6116940b631da1b1e";
 
 const api = axios.create({
   baseURL: "https://echo.txcontact.com/txrecord",

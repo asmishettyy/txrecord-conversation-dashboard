@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import WaveSurfer from "wavesurfer.js";
 
-function Waveform({ audioUrl }) {
+function Waveform({ audioUrl, onReady }) {
   const waveformRef = useRef(null);
   const waveSurfer = useRef(null);
 
@@ -25,6 +25,11 @@ function Waveform({ audioUrl }) {
     });
 
     waveSurfer.current.load(audioUrl);
+    waveSurfer.current.on("ready", () => {
+  if (onReady) {
+    onReady(waveSurfer.current);
+  }
+});
 
     return () => {
       if (waveSurfer.current) {
